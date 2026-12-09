@@ -1,0 +1,557 @@
+﻿@{
+    ViewData["Title"] = "Beranda";
+}
+
+<!-- ================= DASHBOARD ================= -->
+<section class="view" id="v-dashboard">
+    <div class="hero">
+        <h2>Halo, Raffael &amp; Helfan 👋</h2>
+        <p>Pantau inventaris, pelanggan, dan transaksi sewa iPhone dalam satu tempat.</p>
+        <div class="rev"><small>Total Pendapatan Sewa</small><b id="stRevenue">Rp 0</b></div>
+    </div>
+
+    <div class="stat-grid">
+        <div class="card-x stat"><div class="ico g-blue"><i class="bi bi-phone-fill"></i></div><div><b id="stDevices">0</b><span>Total Inventaris iPhone</span></div></div>
+        <div class="card-x stat"><div class="ico g-pink"><i class="bi bi-people-fill"></i></div><div><b id="stCustomers">0</b><span>Pelanggan Terdaftar</span></div></div>
+        <div class="card-x stat"><div class="ico g-green"><i class="bi bi-receipt"></i></div><div><b id="stActive">0</b><span>Transaksi Sewa Aktif</span></div></div>
+        <div class="card-x stat"><div class="ico g-red"><i class="bi bi-alarm-fill"></i></div><div><b id="stOverdue">0</b><span>Pengembalian Terlambat</span></div></div>
+    </div>
+
+    <div class="dash-grid">
+        <div class="card-x">
+            <h5>Peringatan Pengembalian Terlambat</h5>
+            <div class="card-sub">Transaksi aktif yang melewati tanggal selesai sewa</div>
+            <div id="overdueList"></div>
+        </div>
+        <div class="card-x">
+            <h5>Status Inventaris</h5>
+            <div class="card-sub">Distribusi ketersediaan perangkat</div>
+            <div class="donut-wrap">
+                <div class="donut" id="donut"><div><span><b id="donutTotal">0</b><small>perangkat</small></span></div></div>
+                <div class="legend" id="legend"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-x">
+        <h5>Transaksi Terbaru</h5>
+        <div class="card-sub">5 transaksi sewa terakhir</div>
+        <div class="table-wrap">
+            <table class="tbl">
+                <thead><tr><th>ID</th><th>Pelanggan</th><th>iPhone</th><th>Periode</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody id="recentBody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ================= INVENTARIS ================= -->
+<section class="view d-none" id="v-devices">
+    <div class="toolbar">
+        <div class="search-box grow"><i class="bi bi-search"></i><input id="dSearch" class="form-control" placeholder="Cari seri, storage, warna..." oninput="renderDevices()"></div>
+        <select id="dFilter" class="form-select" style="max-width:200px" onchange="renderDevices()">
+            <option value="">Semua Status</option>
+            <option>Available</option>
+            <option>Rented</option>
+            <option>Maintenance</option>
+        </select>
+        <button class="btn btn-grad" onclick="openDevice()"><i class="bi bi-plus-lg"></i> Tambah Perangkat</button>
+    </div>
+    <div class="dev-grid" id="devGrid"></div>
+</section>
+
+<!-- ================= PELANGGAN ================= -->
+<section class="view d-none" id="v-customers">
+    <div class="toolbar">
+        <div class="search-box grow"><i class="bi bi-search"></i><input id="cSearch" class="form-control" placeholder="Cari nama atau No. KTP..." oninput="renderCustomers()"></div>
+        <button class="btn btn-grad" onclick="openCustomer()"><i class="bi bi-person-plus-fill"></i> Tambah Pelanggan</button>
+    </div>
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead><tr><th>Pelanggan</th><th>No. KTP</th><th>Telepon</th><th>Status KYC</th><th>Aksi</th></tr></thead>
+            <tbody id="custBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ================= TRANSAKSI SEWA ================= -->
+<section class="view d-none" id="v-rent">
+    <div class="rent-grid">
+        <div class="card-x">
+            <h5>Buat Transaksi Sewa</h5>
+            <div class="card-sub">Pilih pelanggan terverifikasi dan iPhone yang tersedia</div>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Pelanggan</label><select id="rCust" class="form-select"></select></div>
+                <div class="col-md-6"><label class="form-label">iPhone Tersedia</label><select id="rDev" class="form-select" onchange="calcRent()"></select></div>
+                <div class="col-md-6"><label class="form-label">Tanggal Mulai</label><input id="rStart" type="date" class="form-control" onchange="calcRent()"></div>
+                <div class="col-md-6"><label class="form-label">Tanggal Selesai</label><input id="rEnd" type="date" class="form-control" onchange="calcRent()"></div>
+                <div class="col-12">
+                    <div class="check-card form-check ps-5">
+                        <input class="form-check-input" type="checkbox" id="rAgree">
+                        <label class="form-check-label" for="rAgree">Pelanggan telah membaca dan menyetujui kontrak perjanjian sewa (tanda tangan digital).</label>
+                    </div>
+                </div>
+                <div class="col-12"><button class="btn btn-grad w-100 py-2" onclick="saveRental()"><i class="bi bi-check2-circle"></i> Simpan Transaksi</button></div>
+            </div>
+        </div>
+        <div class="summary">
+            <h5>Ringkasan Biaya</h5>
+            <div class="card-sub" style="color:#a5b4fc">Dihitung otomatis</div>
+            <div class="sum-row"><span>iPhone</span><b id="sumDev">-</b></div>
+            <div class="sum-row"><span>Lama sewa</span><b id="sumDays">-</b></div>
+            <div class="sum-row"><span>Biaya sewa</span><b id="sumRent">Rp 0</b></div>
+            <div class="sum-row"><span>Deposit jaminan</span><b id="sumDep">Rp 0</b></div>
+            <div class="sum-row total"><span>Dibayar di muka</span><span id="sumTotal">Rp 0</span></div>
+            <div class="mt-3" style="font-size:.78rem;color:#a5b4fc"><i class="bi bi-info-circle"></i> Deposit dikembalikan saat iPhone dikembalikan dalam kondisi baik.</div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PENGEMBALIAN ================= -->
+<section class="view d-none" id="v-return">
+    <div class="card-x">
+        <h5>Daftar Sewa Aktif</h5>
+        <div class="card-sub">Pilih transaksi untuk diproses pengembalian dan inspeksinya</div>
+        <div class="table-wrap">
+            <table class="tbl">
+                <thead><tr><th>ID</th><th>Pelanggan</th><th>iPhone</th><th>Jatuh Tempo</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="returnBody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ================= RIWAYAT ================= -->
+<section class="view d-none" id="v-history">
+    <div class="toolbar">
+        <div class="search-box grow"><i class="bi bi-search"></i><input id="hSearch" class="form-control" placeholder="Cari pelanggan atau iPhone..." oninput="renderHistory()"></div>
+        <select id="hStatus" class="form-select" style="max-width:170px" onchange="renderHistory()">
+            <option value="">Semua Status</option>
+            <option>Active</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+        </select>
+        <input id="hFrom" type="date" class="form-control" style="max-width:170px" onchange="renderHistory()" title="Dari tanggal">
+        <input id="hTo" type="date" class="form-control" style="max-width:170px" onchange="renderHistory()" title="Sampai tanggal">
+    </div>
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead><tr><th>ID</th><th>Pelanggan</th><th>iPhone</th><th>Mulai</th><th>Selesai</th><th>Total</th><th>Denda</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="histBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ================= MODALS ================= -->
+<div class="modal fade" id="mCustomer" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="mcTitle">Tambah Pelanggan</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="cId">
+                <div class="mb-3"><label class="form-label">Nama Lengkap</label><input id="cName" class="form-control" placeholder="Nama sesuai KTP"></div>
+                <div class="mb-3"><label class="form-label">No. KTP</label><input id="cKtp" class="form-control" placeholder="16 digit"></div>
+                <div class="row g-3">
+                    <div class="col-6"><label class="form-label">Telepon</label><input id="cPhone" class="form-control" placeholder="08xxxxxxxxxx"></div>
+                    <div class="col-6"><label class="form-label">Status KYC</label><select id="cKyc" class="form-select"><option>Pending</option><option>Verified</option></select></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-soft" data-bs-dismiss="modal">Batal</button><button class="btn btn-grad" onclick="saveCustomer()">Simpan</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mDevice" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="mdTitle">Tambah Perangkat</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="dId">
+                <div class="row g-3">
+                    <div class="col-12"><label class="form-label">Model / Seri</label><input id="dModel" class="form-control" placeholder="iPhone 15 Pro"></div>
+                    <div class="col-6"><label class="form-label">Penyimpanan</label><input id="dStorage" class="form-control" placeholder="256GB"></div>
+                    <div class="col-6"><label class="form-label">Warna</label><input id="dColor" class="form-control" placeholder="Natural Titanium"></div>
+                    <div class="col-12"><label class="form-label">IMEI</label><input id="dImei" class="form-control" placeholder="15 digit"></div>
+                    <div class="col-6"><label class="form-label">Harga / Hari (Rp)</label><input id="dPrice" type="number" class="form-control"></div>
+                    <div class="col-6"><label class="form-label">Deposit (Rp)</label><input id="dDeposit" type="number" class="form-control"></div>
+                    <div class="col-12"><label class="form-label">Status</label><select id="dStatus" class="form-select"><option>Available</option><option>Rented</option><option>Maintenance</option></select></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-soft" data-bs-dismiss="modal">Batal</button><button class="btn btn-grad" onclick="saveDevice()">Simpan</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mReturn" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Pengembalian &amp; Inspeksi</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="check-card mb-3" id="rtInfo"></div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Kondisi Layar</label>
+                        <select id="rtScreen" class="form-select" onchange="autoDamage()"><option>Baik</option><option>Retak</option><option>Rusak</option></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Kondisi Bodi</label>
+                        <select id="rtBody" class="form-select" onchange="autoDamage()"><option>Baik</option><option>Lecet</option><option>Penyok</option></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Kesehatan Baterai (%)</label>
+                        <input id="rtBat" type="number" min="0" max="100" value="100" class="form-control" oninput="autoDamage()">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Denda Kerusakan (Rp) - bisa diubah</label>
+                        <input id="rtDmg" type="number" min="0" value="0" class="form-control" oninput="calcReturn()">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Denda Keterlambatan (otomatis)</label>
+                        <input id="rtLate" class="form-control" readonly>
+                    </div>
+                </div>
+                <div class="summary mt-3" style="padding:20px">
+                    <div class="sum-row"><span>Deposit jaminan</span><b id="rtDep">Rp 0</b></div>
+                    <div class="sum-row"><span>Total denda</span><b id="rtFee">Rp 0</b></div>
+                    <div class="sum-row total"><span id="rtResLabel">Deposit dikembalikan</span><span id="rtRes">Rp 0</span></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-soft" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-grad" onclick="confirmReturn()"><i class="bi bi-check2-circle"></i> Konfirmasi Pengembalian &amp; Refund</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mDetail" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Detail Transaksi</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-footer"><button class="btn btn-soft" data-bs-dismiss="modal">Tutup</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mConfirm" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center pt-4">
+                <div style="font-size:2.6rem;color:var(--bad)"><i class="bi bi-trash3-fill"></i></div>
+                <h6 class="fw-bold mt-2">Konfirmasi</h6>
+                <p class="text-muted mb-0" id="cfMsg"></p>
+            </div>
+            <div class="modal-footer justify-content-center"><button class="btn btn-soft" data-bs-dismiss="modal">Batal</button><button class="btn btn-bad" id="cfOk">Ya, Hapus</button></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const $ = id => document.getElementById(id);
+        let customers = [], devices = [], rentals = [], curRet = null;
+
+        const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+        const dt = s => s ? new Date(s).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+        const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+        const dayDiff = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);
+        const toInput = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+        const modal = id => bootstrap.Modal.getOrCreateInstance($(id));
+        const initials = n => String(n || "?").split(" ").filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+        const grads = ["#6366f1,#8b5cf6", "#0ea5e9,#2563eb", "#10b981,#047857", "#f59e0b,#d97706", "#ec4899,#be185d", "#f43f5e,#be123c"];
+        const avatar = (n, id) => `<span class="avatar" style="background:linear-gradient(135deg,${grads[id % grads.length]})">${esc(initials(n))}</span>`;
+
+        function toast(msg, type = "success") {
+            const el = document.createElement("div");
+            el.className = "toast-x " + (type === "success" ? "" : "danger");
+            el.innerHTML = `<i class="bi ${type === "success" ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill"}"></i><span>${esc(msg)}</span>`;
+            $("toasts").appendChild(el);
+            setTimeout(() => el.classList.add("show"), 10);
+            setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 350); }, 3800);
+        }
+        function confirmBox(msg) {
+            return new Promise(res => {
+                $("cfMsg").textContent = msg;
+                let ok = false; const m = modal("mConfirm");
+                $("cfOk").onclick = () => { ok = true; m.hide(); };
+                $("mConfirm").addEventListener("hidden.bs.modal", () => res(ok), { once: true });
+                m.show();
+            });
+        }
+        async function api(method, url, body) {
+            const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+            const text = await res.text();
+            if (!res.ok) {
+                let m = text;
+                try { const j = JSON.parse(text); m = j.message || j.title || (typeof j === "string" ? j : text); } catch { }
+                throw new Error(m || ("HTTP " + res.status));
+            }
+            return text ? JSON.parse(text) : null;
+        }
+        async function loadAll() {
+            [customers, devices, rentals] = await Promise.all([api("GET", "/api/customers"), api("GET", "/api/devices"), api("GET", "/api/rentals")]);
+            renderDashboard(); renderDevices(); renderCustomers(); fillRent(); renderReturn(); renderHistory();
+        }
+
+        /* ---------- ROUTER ---------- */
+        const titles = {
+            dashboard: ["Beranda", "Ringkasan operasional penyewaan iPhone"],
+            devices: ["Inventaris iPhone", "Kelola perangkat yang disewakan"],
+            customers: ["Manajemen Pelanggan", "Data pelanggan dan verifikasi identitas (KYC)"],
+            rent: ["Transaksi Sewa", "Pembuatan booking dan checkout"],
+            "return": ["Pengembalian & Inspeksi", "Proses pengembalian, denda, dan refund deposit"],
+            history: ["Riwayat & Laporan", "Seluruh transaksi sewa"]
+        };
+        function route() {
+            const h = (location.hash || "#dashboard").slice(1);
+            const v = titles[h] ? h : "dashboard";
+            document.querySelectorAll(".view").forEach(e => e.classList.toggle("d-none", e.id !== "v-" + v));
+            document.querySelectorAll(".nav-item-x").forEach(a => a.classList.toggle("active", a.dataset.view === v));
+            $("pageTitle").textContent = titles[v][0]; $("pageSub").textContent = titles[v][1];
+            $("sidebar").classList.remove("open");
+        }
+        window.addEventListener("hashchange", route);
+
+        /* ---------- DASHBOARD ---------- */
+        function renderDashboard() {
+            const t = today0();
+            const active = rentals.filter(r => r.status === "Active");
+            const overdue = active.filter(r => new Date(r.endDate) < t);
+            $("stDevices").textContent = devices.length;
+            $("stCustomers").textContent = customers.length;
+            $("stActive").textContent = active.length;
+            $("stOverdue").textContent = overdue.length;
+            $("stRevenue").textContent = rp(rentals.filter(r => r.status !== "Cancelled").reduce((s, r) => s + r.totalPrice + r.lateFee, 0));
+
+            $("overdueList").innerHTML = overdue.length ? overdue.map(r => `
+                <div class="alert-item"><div class="ai"><i class="bi bi-exclamation-lg"></i></div>
+                <div class="me-auto"><b>${esc(r.customer?.fullName)}</b><div class="text-muted" style="font-size:.8rem">${esc(r.device?.model)} ${esc(r.device?.storage)} &middot; jatuh tempo ${dt(r.endDate)}</div></div>
+                <span class="pill bad">Terlambat ${dayDiff(t, r.endDate)} hari</span></div>`).join("")
+                : `<div class="empty"><i class="bi bi-emoji-smile"></i>Tidak ada keterlambatan. Semua aman!</div>`;
+
+            const cnt = s => devices.filter(d => d.status === s).length;
+            const a = cnt("Available"), b = cnt("Rented"), c = cnt("Maintenance"), tot = devices.length || 1;
+            const p1 = a / tot * 100, p2 = p1 + b / tot * 100;
+            $("donut").style.background = devices.length
+                ? `conic-gradient(#10b981 0 ${p1}%, #6366f1 ${p1}% ${p2}%, #f59e0b ${p2}% 100%)` : "#e2e8f0";
+            $("donutTotal").textContent = devices.length;
+            $("legend").innerHTML =
+                `<div><i style="background:#10b981"></i>Tersedia <b>${a}</b></div>
+                 <div><i style="background:#6366f1"></i>Disewa <b>${b}</b></div>
+                 <div><i style="background:#f59e0b"></i>Perawatan <b>${c}</b></div>`;
+
+            const recent = [...rentals].sort((x, y) => y.id - x.id).slice(0, 5);
+            $("recentBody").innerHTML = recent.length ? recent.map(r => `<tr>
+                <td>#${r.id}</td><td>${esc(r.customer?.fullName)}</td><td>${esc(r.device?.model)} ${esc(r.device?.storage)}</td>
+                <td>${dt(r.startDate)} - ${dt(r.endDate)}</td><td><b>${rp(r.totalPrice)}</b></td><td>${statusPill(r.status)}</td></tr>`).join("")
+                : `<tr><td colspan="6"><div class="empty">Belum ada transaksi.</div></td></tr>`;
+        }
+        const statusPill = s => `<span class="pill ${s === "Active" ? "info" : s === "Completed" ? "ok" : "gray"}">${esc(s)}</span>`;
+        const devPill = s => `<span class="pill ${s === "Available" ? "ok" : s === "Rented" ? "info" : "warn"}">${esc(s)}</span>`;
+
+        /* ---------- INVENTARIS ---------- */
+        function phoneColor(n) {
+            n = String(n || "").toLowerCase();
+            const map = [["titanium", "#b9b3a8"], ["midnight", "#1f2937"], ["black", "#1c1c1e"], ["blue", "#7aa7d9"], ["pink", "#f3b5c8"],
+            ["white", "#eceff4"], ["gold", "#e6c98f"], ["red", "#d33a3a"], ["green", "#7fb88f"], ["purple", "#b7a3dc"], ["starlight", "#e9e4da"], ["yellow", "#f1d86b"]];
+            for (const [k, v] of map) if (n.includes(k)) return v;
+            return "#94a3b8";
+        }
+        function renderDevices() {
+            const q = $("dSearch").value.toLowerCase(), f = $("dFilter").value;
+            const list = devices.filter(d => (!f || d.status === f) && (d.model + d.storage + d.color + d.imei).toLowerCase().includes(q));
+            $("devGrid").innerHTML = list.length ? list.map(d => `
+                <div class="dev-card">
+                    <div class="dev-visual" style="--c:${phoneColor(d.color)}">${devPill(d.status)}<div class="phone"></div></div>
+                    <div class="dev-body">
+                        <h6>${esc(d.model)}</h6>
+                        <div class="spec">${esc(d.storage)} &middot; ${esc(d.color)}<br>IMEI ${esc(d.imei)}</div>
+                        <div class="dev-price">${rp(d.dailyPrice)} <small>/ hari</small></div>
+                        <div class="text-muted" style="font-size:.76rem">Deposit ${rp(d.deposit)}</div>
+                        <div class="dev-foot">
+                            <button class="btn btn-sm btn-warnx" onclick="openDevice(${d.id})"><i class="bi bi-pencil-fill"></i> Edit</button>
+                            <button class="btn btn-sm btn-bad" onclick="deleteDevice(${d.id})"><i class="bi bi-trash3-fill"></i> Hapus</button>
+                        </div>
+                    </div>
+                </div>`).join("") : `<div class="card-x empty" style="grid-column:1/-1"><i class="bi bi-phone"></i>Tidak ada perangkat ditemukan.</div>`;
+        }
+        function openDevice(id) {
+            const d = devices.find(x => x.id === id) || {};
+            $("mdTitle").textContent = id ? "Edit Perangkat #" + id : "Tambah Perangkat";
+            $("dId").value = d.id || ""; $("dModel").value = d.model || ""; $("dStorage").value = d.storage || ""; $("dColor").value = d.color || "";
+            $("dImei").value = d.imei || ""; $("dPrice").value = d.dailyPrice || ""; $("dDeposit").value = d.deposit || ""; $("dStatus").value = d.status || "Available";
+            modal("mDevice").show();
+        }
+        async function saveDevice() {
+            const body = { model: $("dModel").value.trim(), storage: $("dStorage").value.trim(), color: $("dColor").value.trim(),
+                imei: $("dImei").value.trim(), dailyPrice: +$("dPrice").value, deposit: +$("dDeposit").value, status: $("dStatus").value };
+            if (!body.model || !body.dailyPrice) return toast("Model dan harga per hari wajib diisi", "danger");
+            try {
+                if ($("dId").value) { body.id = +$("dId").value; await api("PUT", "/api/devices/" + body.id, body); toast("Perangkat diperbarui (PUT)"); }
+                else { await api("POST", "/api/devices", body); toast("Perangkat ditambahkan (POST)"); }
+                modal("mDevice").hide(); await loadAll();
+            } catch (e) { toast(e.message, "danger"); }
+        }
+        async function deleteDevice(id) {
+            if (!await confirmBox("Hapus perangkat #" + id + "?")) return;
+            try { await api("DELETE", "/api/devices/" + id); toast("Perangkat dihapus (DELETE)"); await loadAll(); }
+            catch (e) { toast(e.message, "danger"); }
+        }
+
+        /* ---------- PELANGGAN ---------- */
+        function renderCustomers() {
+            const q = $("cSearch").value.toLowerCase();
+            const list = customers.filter(c => (c.fullName + c.ktpNumber).toLowerCase().includes(q));
+            $("custBody").innerHTML = list.length ? list.map(c => `<tr>
+                <td><div class="d-flex align-items-center gap-3">${avatar(c.fullName, c.id)}<div><b>${esc(c.fullName)}</b><div class="text-muted" style="font-size:.74rem">ID #${c.id}</div></div></div></td>
+                <td>${esc(c.ktpNumber)}</td><td>${esc(c.phone)}</td>
+                <td><span class="pill ${c.kycStatus === "Verified" ? "ok" : "warn"}"><i class="bi ${c.kycStatus === "Verified" ? "bi-patch-check-fill" : "bi-hourglass-split"}"></i>${esc(c.kycStatus)}</span></td>
+                <td class="act">
+                    ${c.kycStatus !== "Verified" ? `<button class="btn btn-sm btn-ok" onclick="verifyCustomer(${c.id})"><i class="bi bi-shield-check"></i> Verifikasi</button>` : ""}
+                    <button class="btn btn-sm btn-warnx" onclick="openCustomer(${c.id})"><i class="bi bi-pencil-fill"></i></button>
+                    <button class="btn btn-sm btn-bad" onclick="deleteCustomer(${c.id})"><i class="bi bi-trash3-fill"></i></button>
+                </td></tr>`).join("") : `<tr><td colspan="5"><div class="empty"><i class="bi bi-people"></i>Pelanggan tidak ditemukan.</div></td></tr>`;
+        }
+        function openCustomer(id) {
+            const c = customers.find(x => x.id === id) || {};
+            $("mcTitle").textContent = id ? "Edit Pelanggan #" + id : "Tambah Pelanggan";
+            $("cId").value = c.id || ""; $("cName").value = c.fullName || ""; $("cKtp").value = c.ktpNumber || "";
+            $("cPhone").value = c.phone || ""; $("cKyc").value = c.kycStatus || "Pending";
+            modal("mCustomer").show();
+        }
+        async function saveCustomer() {
+            const body = { fullName: $("cName").value.trim(), ktpNumber: $("cKtp").value.trim(), phone: $("cPhone").value.trim(), kycStatus: $("cKyc").value };
+            if (!body.fullName || !body.ktpNumber) return toast("Nama dan No. KTP wajib diisi", "danger");
+            try {
+                if ($("cId").value) { body.id = +$("cId").value; await api("PUT", "/api/customers/" + body.id, body); toast("Pelanggan diperbarui (PUT)"); }
+                else { await api("POST", "/api/customers", body); toast("Pelanggan ditambahkan (POST)"); }
+                modal("mCustomer").hide(); await loadAll();
+            } catch (e) { toast(e.message, "danger"); }
+        }
+        async function verifyCustomer(id) {
+            const c = { ...customers.find(x => x.id === id), kycStatus: "Verified" };
+            try { await api("PUT", "/api/customers/" + id, c); toast("Identitas terverifikasi (PUT)"); await loadAll(); }
+            catch (e) { toast(e.message, "danger"); }
+        }
+        async function deleteCustomer(id) {
+            if (!await confirmBox("Hapus pelanggan #" + id + "?")) return;
+            try { await api("DELETE", "/api/customers/" + id); toast("Pelanggan dihapus (DELETE)"); await loadAll(); }
+            catch (e) { toast(e.message, "danger"); }
+        }
+
+        /* ---------- TRANSAKSI SEWA ---------- */
+        function fillRent() {
+            const cv = $("rCust").value, dv = $("rDev").value;
+            $("rCust").innerHTML = '<option value="">-- Pilih Pelanggan --</option>' + customers.map(c =>
+                `<option value="${c.id}">${esc(c.fullName)} ${c.kycStatus === "Verified" ? "" : "(KYC Pending)"}</option>`).join("");
+            $("rDev").innerHTML = '<option value="">-- Pilih iPhone --</option>' + devices.filter(d => d.status === "Available").map(d =>
+                `<option value="${d.id}">${esc(d.model)} ${esc(d.storage)} - ${rp(d.dailyPrice)}/hari</option>`).join("");
+            $("rCust").value = cv; $("rDev").value = dv;
+            if (!$("rStart").value) { $("rStart").value = toInput(new Date()); $("rEnd").value = toInput(Date.now() + 86400000 * 3); }
+            calcRent();
+        }
+        function calcRent() {
+            const d = devices.find(x => x.id === +$("rDev").value);
+            if (!d || !$("rStart").value || !$("rEnd").value) {
+                $("sumDev").textContent = d ? d.model + " " + d.storage : "-"; $("sumDays").textContent = "-";
+                $("sumRent").textContent = "Rp 0"; $("sumDep").textContent = d ? rp(d.deposit) : "Rp 0"; $("sumTotal").textContent = "Rp 0"; return;
+            }
+            const days = Math.max(1, dayDiff($("rEnd").value, $("rStart").value));
+            $("sumDev").textContent = d.model + " " + d.storage; $("sumDays").textContent = days + " hari";
+            $("sumRent").textContent = rp(days * d.dailyPrice); $("sumDep").textContent = rp(d.deposit);
+            $("sumTotal").textContent = rp(days * d.dailyPrice + d.deposit);
+        }
+        async function saveRental() {
+            const c = customers.find(x => x.id === +$("rCust").value);
+            if (!c || !$("rDev").value || !$("rStart").value || !$("rEnd").value) return toast("Lengkapi semua isian transaksi", "danger");
+            if (c.kycStatus !== "Verified") return toast("KYC pelanggan belum terverifikasi. Verifikasi dulu di menu Pelanggan.", "danger");
+            if (!$("rAgree").checked) return toast("Centang persetujuan kontrak perjanjian sewa", "danger");
+            if ($("rEnd").value < $("rStart").value) return toast("Tanggal selesai harus setelah tanggal mulai", "danger");
+            try {
+                await api("POST", "/api/rentals", { customerId: c.id, deviceId: +$("rDev").value,
+                    startDate: $("rStart").value + "T00:00:00", endDate: $("rEnd").value + "T00:00:00" });
+                toast("Transaksi sewa tersimpan (POST)");
+                $("rAgree").checked = false; $("rDev").value = ""; await loadAll();
+                location.hash = "#history";
+            } catch (e) { toast(e.message, "danger"); }
+        }
+
+        /* ---------- PENGEMBALIAN ---------- */
+        function renderReturn() {
+            const t = today0();
+            const list = rentals.filter(r => r.status === "Active");
+            $("returnBody").innerHTML = list.length ? list.map(r => {
+                const late = Math.max(0, dayDiff(t, r.endDate));
+                return `<tr><td>#${r.id}</td><td><div class="d-flex align-items-center gap-3">${avatar(r.customer?.fullName, r.customerId)}<b>${esc(r.customer?.fullName)}</b></div></td>
+                <td>${esc(r.device?.model)} ${esc(r.device?.storage)}</td><td>${dt(r.endDate)}</td>
+                <td>${late > 0 ? `<span class="pill bad">Terlambat ${late} hari</span>` : `<span class="pill info">Berjalan</span>`}</td>
+                <td><button class="btn btn-sm btn-grad" onclick="openReturn(${r.id})"><i class="bi bi-clipboard-check"></i> Proses Pengembalian</button></td></tr>`;
+            }).join("") : `<tr><td colspan="6"><div class="empty"><i class="bi bi-inbox"></i>Tidak ada sewa aktif.</div></td></tr>`;
+        }
+        function openReturn(id) {
+            curRet = rentals.find(x => x.id === id);
+            $("rtInfo").innerHTML = `<b>${esc(curRet.customer?.fullName)}</b> &middot; ${esc(curRet.device?.model)} ${esc(curRet.device?.storage)}<br>
+                <span class="text-muted" style="font-size:.82rem">Periode ${dt(curRet.startDate)} - ${dt(curRet.endDate)} &middot; Transaksi #${curRet.id}</span>`;
+            $("rtScreen").value = "Baik"; $("rtBody").value = "Baik"; $("rtBat").value = 100;
+            autoDamage(); modal("mReturn").show();
+        }
+        function autoDamage() {
+            const s = { Baik: 0, Retak: 500000, Rusak: 1500000 }[$("rtScreen").value];
+            const b = { Baik: 0, Lecet: 100000, Penyok: 300000 }[$("rtBody").value];
+            const bat = +$("rtBat").value < 80 ? 200000 : 0;
+            $("rtDmg").value = s + b + bat; calcReturn();
+        }
+        function calcReturn() {
+            const r = curRet, lateDays = Math.max(0, dayDiff(today0(), r.endDate));
+            const lateFee = lateDays * (r.device?.dailyPrice || 0), dmg = +$("rtDmg").value || 0;
+            const fee = lateFee + dmg, dep = r.depositAmount;
+            $("rtLate").value = lateDays + " hari = " + rp(lateFee);
+            $("rtDep").textContent = rp(dep); $("rtFee").textContent = rp(fee);
+            if (fee > dep) { $("rtResLabel").textContent = "Kekurangan yang harus dibayar"; $("rtRes").textContent = rp(fee - dep); }
+            else { $("rtResLabel").textContent = "Deposit dikembalikan"; $("rtRes").textContent = rp(dep - fee); }
+        }
+        async function confirmReturn() {
+            const r = curRet, lateDays = Math.max(0, dayDiff(today0(), r.endDate));
+            const fee = lateDays * (r.device?.dailyPrice || 0) + (+$("rtDmg").value || 0);
+            try {
+                await api("PUT", "/api/rentals/" + r.id, { startDate: r.startDate, endDate: r.endDate, returnDate: new Date().toISOString(), lateFee: fee, status: "Completed" });
+                modal("mReturn").hide(); toast("Pengembalian dikonfirmasi (PUT). " + $("rtResLabel").textContent + ": " + $("rtRes").textContent);
+                await loadAll();
+            } catch (e) { toast(e.message, "danger"); }
+        }
+
+        /* ---------- RIWAYAT ---------- */
+        function renderHistory() {
+            const q = $("hSearch").value.toLowerCase(), st = $("hStatus").value, from = $("hFrom").value, to = $("hTo").value;
+            const list = rentals.filter(r =>
+                (!st || r.status === st) &&
+                (!from || toInput(r.startDate) >= from) && (!to || toInput(r.startDate) <= to) &&
+                ((r.customer?.fullName || "") + (r.device?.model || "")).toLowerCase().includes(q)).sort((a, b) => b.id - a.id);
+            $("histBody").innerHTML = list.length ? list.map(r => `<tr>
+                <td>#${r.id}</td><td>${esc(r.customer?.fullName)}</td><td>${esc(r.device?.model)} ${esc(r.device?.storage)}</td>
+                <td>${dt(r.startDate)}</td><td>${dt(r.endDate)}</td><td><b>${rp(r.totalPrice)}</b></td><td>${rp(r.lateFee)}</td><td>${statusPill(r.status)}</td>
+                <td class="act"><button class="btn btn-sm btn-soft" onclick="showDetail(${r.id})"><i class="bi bi-eye-fill"></i></button>
+                    <button class="btn btn-sm btn-bad" onclick="deleteRental(${r.id})"><i class="bi bi-trash3-fill"></i></button></td></tr>`).join("")
+                : `<tr><td colspan="9"><div class="empty"><i class="bi bi-journal-x"></i>Tidak ada transaksi.</div></td></tr>`;
+        }
+        function showDetail(id) {
+            const r = rentals.find(x => x.id === id);
+            const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+            $("detailBody").innerHTML = kv("ID Transaksi", "#" + r.id) + kv("Pelanggan", esc(r.customer?.fullName)) + kv("No. KTP", esc(r.customer?.ktpNumber)) +
+                kv("iPhone", esc(r.device?.model) + " " + esc(r.device?.storage) + " (" + esc(r.device?.color) + ")") + kv("IMEI", esc(r.device?.imei)) +
+                kv("Periode", dt(r.startDate) + " - " + dt(r.endDate)) + kv("Tgl. Kembali", dt(r.returnDate)) +
+                kv("Biaya Sewa", rp(r.totalPrice)) + kv("Deposit", rp(r.depositAmount)) + kv("Denda", rp(r.lateFee)) + kv("Status", statusPill(r.status));
+            modal("mDetail").show();
+        }
+        async function deleteRental(id) {
+            if (!await confirmBox("Hapus transaksi #" + id + "?")) return;
+            try { await api("DELETE", "/api/rentals/" + id); toast("Transaksi dihapus (DELETE)"); await loadAll(); }
+            catch (e) { toast(e.message, "danger"); }
+        }
+
+        route();
+        loadAll().catch(e => toast("Gagal memuat data: " + e.message, "danger"));
+    </script>
+}

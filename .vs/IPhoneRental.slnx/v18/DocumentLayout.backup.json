@@ -1,0 +1,277 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Projects\\IPhoneRental\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\iphonerental.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:iphonerental.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\controllers\\api\\rentalsapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:controllers\\api\\rentalsapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\controllers\\api\\devicesapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:controllers\\api\\devicesapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\controllers\\api\\customersapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:controllers\\api\\customersapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\models\\rental.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:models\\rental.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\models\\errorviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:models\\errorviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\models\\device.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:models\\device.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\models\\customer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:models\\customer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|c:\\projects\\iphonerental\\migrations\\20261205083540_initialcreate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{88F3B0EF-768F-3D0B-6086-6C85D38E2E66}|IPhoneRental.csproj|solutionrelative:migrations\\20261205083540_initialcreate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAACsAAAAAAAAAAAAIwDkAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-05T08:51:22.831Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "site.css",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "wwwroot\\css\\site.css",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "wwwroot\\css\\site.css",
+              "ViewState": "AgIAAMIDAAAAAAAAAAAAwNEDAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-05T08:50:54.757Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:06:45.761Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Home\\Index.cshtml",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAAAACAAAAAAAAAAAswB4CAACZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-05T08:14:21.781Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAABXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-05T08:06:36.308Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "IPhoneRental.csproj",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\IPhoneRental.csproj",
+              "RelativeDocumentMoniker": "IPhoneRental.csproj",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\IPhoneRental.csproj",
+              "RelativeToolTip": "IPhoneRental.csproj",
+              "ViewState": "AgIAAAQAAAAAAAAAAAAgwBIAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-05T08:00:20.942Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "20261205083540_InitialCreate.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Migrations\\20261205083540_InitialCreate.cs",
+              "RelativeDocumentMoniker": "Migrations\\20261205083540_InitialCreate.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Migrations\\20261205083540_InitialCreate.cs",
+              "RelativeToolTip": "Migrations\\20261205083540_InitialCreate.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:35:41.718Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "Controllers\\HomeController.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "Controllers\\HomeController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:13:57.812Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "DevicesApiController.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Controllers\\Api\\DevicesApiController.cs",
+              "RelativeDocumentMoniker": "Controllers\\Api\\DevicesApiController.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Controllers\\Api\\DevicesApiController.cs",
+              "RelativeToolTip": "Controllers\\Api\\DevicesApiController.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAswDoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:12:39.386Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "RentalsApiController.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Controllers\\Api\\RentalsApiController.cs",
+              "RelativeDocumentMoniker": "Controllers\\Api\\RentalsApiController.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Controllers\\Api\\RentalsApiController.cs",
+              "RelativeToolTip": "Controllers\\Api\\RentalsApiController.cs",
+              "ViewState": "AgIAACkAAAAAAAAAAAAswFQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:12:56.956Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "CustomersApiController.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Controllers\\Api\\CustomersApiController.cs",
+              "RelativeDocumentMoniker": "Controllers\\Api\\CustomersApiController.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Controllers\\Api\\CustomersApiController.cs",
+              "RelativeToolTip": "Controllers\\Api\\CustomersApiController.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAA7wDYAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:12:22.542Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "Data\\AppDbContext.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "Data\\AppDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:06:22.081Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "ErrorViewModel.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Models\\ErrorViewModel.cs",
+              "RelativeDocumentMoniker": "Models\\ErrorViewModel.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Models\\ErrorViewModel.cs",
+              "RelativeToolTip": "Models\\ErrorViewModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T08:05:56.973Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Rental.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Models\\Rental.cs",
+              "RelativeDocumentMoniker": "Models\\Rental.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Models\\Rental.cs",
+              "RelativeToolTip": "Models\\Rental.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T07:57:26.05Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "Device.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Models\\Device.cs",
+              "RelativeDocumentMoniker": "Models\\Device.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Models\\Device.cs",
+              "RelativeToolTip": "Models\\Device.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T07:57:09.634Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Customer.cs",
+              "DocumentMoniker": "C:\\Projects\\IPhoneRental\\Models\\Customer.cs",
+              "RelativeDocumentMoniker": "Models\\Customer.cs",
+              "ToolTip": "C:\\Projects\\IPhoneRental\\Models\\Customer.cs",
+              "RelativeToolTip": "Models\\Customer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-05T07:55:50.463Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
