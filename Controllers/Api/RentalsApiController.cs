@@ -1,11 +1,14 @@
 ﻿using IPhoneRental.Data;
 using IPhoneRental.Models;
+using IPhoneRental.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 namespace IPhoneRental.Controllers.Api;
 
 [ApiController]
 [Route("api/rentals")]
+[Authorize]
 public class RentalsApiController : ControllerBase
 {
     private readonly AppDbContext _db;
@@ -16,22 +19,40 @@ public class RentalsApiController : ControllerBase
     {
         var q = _db.Rentals.Include(r => r.Customer).Include(r => r.Device).AsQueryable();
         if (!string.IsNullOrEmpty(status)) q = q.Where(r => r.Status == status);
-        return await q.ToListAsync();
+        if (!User.IsInRole(Roles.Admin))
+        {
+            var me = User.CustomerId();
+            q = q.Where(r => r.CustomerId == me);
+        }
+        var list = await q.AsNoTracking().ToListAsync();
+        if (!User.IsInRole(Roles.Admin)) list.ForEach(r => r.Device.Imei = null);
+        return list;
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<Rental>> Get(int id)
     {
-        var r = await _db.Rentals.Include(x => x.Customer).Include(x => x.Device)
+        var r = await _db.Rentals.AsNoTracking().Include(x => x.Customer).Include(x => x.Device)
                                  .FirstOrDefaultAsync(x => x.Id == id);
+        if (r != null && !User.IsInRole(Roles.Admin) && r.CustomerId != User.CustomerId()) return NotFound();
+        if (r != null && !User.IsInRole(Roles.Admin)) r.Device.Imei = null;
         return r == null ? NotFound() : r;
     }
 
     [HttpPost]
     public async Task<ActionResult<Rental>> Create(Rental r)
     {
+        var isAdmin = User.IsInRole(Roles.Admin);
+        if (!isAdmin)
+        {
+            // Pembeli hanya bisa menyewa atas nama sendiri
+            r.CustomerId = User.CustomerId();
+            r.ReturnDate = null;
+            if (r.StartDate.Date < DateTime.Today) return BadRequest("Tanggal mulai tidak boleh di masa lalu");
+        }
         var customer = await _db.Customers.FindAsync(r.CustomerId);
         if (customer == null) return BadRequest("Pelanggan tidak ditemukan");
+        if (customer.KycStatus != "Verified") return BadRequest("Identitas belum diverifikasi admin");
         var device = await _db.Devices.FindAsync(r.DeviceId);
         if (device == null) return BadRequest("Perangkat tidak ditemukan");
         if (device.Status != "Available") return BadRequest("Perangkat sedang tidak tersedia");
@@ -48,10 +69,13 @@ public class RentalsApiController : ControllerBase
 
         _db.Rentals.Add(r);
         await _db.SaveChangesAsync();
+        if (!isAdmin) device.Imei = null;
+        r.Customer = customer; r.Device = device;
+        r.Customer.Rentals = null; r.Device.Rentals = null;
         return CreatedAtAction(nameof(Get), new { id = r.Id }, r);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Update(int id, Rental input)
     {
         var r = await _db.Rentals.FindAsync(id);
@@ -71,7 +95,7 @@ public class RentalsApiController : ControllerBase
         return Ok(r);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}"), Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var r = await _db.Rentals.FindAsync(id);
@@ -82,4 +106,4 @@ public class RentalsApiController : ControllerBase
         await _db.SaveChangesAsync();
         return Ok(new { message = $"Transaksi {id} dihapus" });
     }
-}
+}

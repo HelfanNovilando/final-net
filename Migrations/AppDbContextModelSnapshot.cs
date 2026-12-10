@@ -22,6 +22,40 @@ namespace IPhoneRental.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("IPhoneRental.Models.AppUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Role")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("IPhoneRental.Models.Customer", b =>
                 {
                     b.Property<int>("Id")
@@ -34,6 +68,12 @@ namespace IPhoneRental.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("KtpNumber")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("KtpPhoto")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("KycNote")
                         .HasColumnType("longtext");
 
                     b.Property<string>("KycStatus")
@@ -81,6 +121,9 @@ namespace IPhoneRental.Migrations
 
                     b.Property<decimal>("Deposit")
                         .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Imei")
                         .HasColumnType("longtext");
@@ -165,6 +208,16 @@ namespace IPhoneRental.Migrations
                     b.HasIndex("DeviceId");
 
                     b.ToTable("Rentals");
+                });
+
+            modelBuilder.Entity("IPhoneRental.Models.AppUser", b =>
+                {
+                    b.HasOne("IPhoneRental.Models.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("IPhoneRental.Models.Rental", b =>

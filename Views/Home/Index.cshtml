@@ -5,7 +5,7 @@
 <!-- ================= DASHBOARD ================= -->
 <section class="view" id="v-dashboard">
     <div class="hero">
-        <h2>Halo, Raffael &amp; Helfan 👋</h2>
+        <h2>Halo, @User.Identity.Name 👋</h2>
         <p>Pantau inventaris, pelanggan, dan transaksi sewa iPhone dalam satu tempat.</p>
         <div class="rev"><small>Total Pendapatan Sewa</small><b id="stRevenue">Rp 0</b></div>
     </div>
@@ -153,10 +153,25 @@
                 <div class="mb-3"><label class="form-label">No. KTP</label><input id="cKtp" class="form-control" placeholder="16 digit"></div>
                 <div class="row g-3">
                     <div class="col-6"><label class="form-label">Telepon</label><input id="cPhone" class="form-control" placeholder="08xxxxxxxxxx"></div>
-                    <div class="col-6"><label class="form-label">Status KYC</label><select id="cKyc" class="form-select"><option>Pending</option><option>Verified</option></select></div>
+                    <div class="col-6"><label class="form-label">Status KYC</label><select id="cKyc" class="form-select"><option value="Unverified">Belum Upload</option><option value="Pending">Menunggu</option><option value="Verified">Terverifikasi</option><option value="Rejected">Ditolak</option></select></div>
                 </div>
             </div>
             <div class="modal-footer"><button class="btn btn-soft" data-bs-dismiss="modal">Batal</button><button class="btn btn-grad" onclick="saveCustomer()">Simpan</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mKtp" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Verifikasi Identitas</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div id="ktpInfo"></div>
+                <img id="ktpImg" class="img-preview mb-3" alt="Foto KTP">
+                <label class="form-label">Alasan penolakan (wajib jika ditolak)</label>
+                <input id="ktpNote" class="form-control" placeholder="Contoh: foto buram">
+            </div>
+            <div class="modal-footer"><button class="btn btn-bad" onclick="rejectKtp()">Tolak</button><button class="btn btn-ok" id="ktpOk">Setujui</button></div>
         </div>
     </div>
 </div>
@@ -175,6 +190,11 @@
                     <div class="col-6"><label class="form-label">Harga / Hari (Rp)</label><input id="dPrice" type="number" class="form-control"></div>
                     <div class="col-6"><label class="form-label">Deposit (Rp)</label><input id="dDeposit" type="number" class="form-control"></div>
                     <div class="col-12"><label class="form-label">Status</label><select id="dStatus" class="form-select"><option>Available</option><option>Rented</option><option>Maintenance</option></select></div>
+                    <div class="col-12">
+                        <label class="form-label">Gambar Barang (JPG/PNG/WEBP, maks 5 MB)</label>
+                        <input id="dImage" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" onchange="preview(this, 'dPreview')">
+                        <img id="dPreview" class="img-preview d-none" alt="Pratinjau gambar">
+                    </div>
                 </div>
             </div>
             <div class="modal-footer"><button class="btn btn-soft" data-bs-dismiss="modal">Batal</button><button class="btn btn-grad" onclick="saveDevice()">Simpan</button></div>
@@ -249,28 +269,13 @@
 
 @section Scripts {
     <script>
-        const $ = id => document.getElementById(id);
         let customers = [], devices = [], rentals = [], curRet = null;
 
-        const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
-        const dt = s => s ? new Date(s).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
-        const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-        const dayDiff = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);
-        const toInput = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
-        const modal = id => bootstrap.Modal.getOrCreateInstance($(id));
         const initials = n => String(n || "?").split(" ").filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
         const grads = ["#6366f1,#8b5cf6", "#0ea5e9,#2563eb", "#10b981,#047857", "#f59e0b,#d97706", "#ec4899,#be185d", "#f43f5e,#be123c"];
         const avatar = (n, id) => `<span class="avatar" style="background:linear-gradient(135deg,${grads[id % grads.length]})">${esc(initials(n))}</span>`;
 
-        function toast(msg, type = "success") {
-            const el = document.createElement("div");
-            el.className = "toast-x " + (type === "success" ? "" : "danger");
-            el.innerHTML = `<i class="bi ${type === "success" ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill"}"></i><span>${esc(msg)}</span>`;
-            $("toasts").appendChild(el);
-            setTimeout(() => el.classList.add("show"), 10);
-            setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 350); }, 3800);
-        }
         function confirmBox(msg) {
             return new Promise(res => {
                 $("cfMsg").textContent = msg;
@@ -280,18 +285,10 @@
                 m.show();
             });
         }
-        async function api(method, url, body) {
-            const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-            const text = await res.text();
-            if (!res.ok) {
-                let m = text;
-                try { const j = JSON.parse(text); m = j.message || j.title || (typeof j === "string" ? j : text); } catch { }
-                throw new Error(m || ("HTTP " + res.status));
-            }
-            return text ? JSON.parse(text) : null;
-        }
         async function loadAll() {
             [customers, devices, rentals] = await Promise.all([api("GET", "/api/customers"), api("GET", "/api/devices"), api("GET", "/api/rentals")]);
+            const waiting = customers.filter(c => c.kycStatus === "Pending" && c.hasKtpPhoto).length;
+            $("kycBadge").textContent = waiting; $("kycBadge").classList.toggle("d-none", !waiting);
             renderDashboard(); renderDevices(); renderCustomers(); fillRent(); renderReturn(); renderHistory();
         }
 
@@ -348,23 +345,13 @@
                 <td>${dt(r.startDate)} - ${dt(r.endDate)}</td><td><b>${rp(r.totalPrice)}</b></td><td>${statusPill(r.status)}</td></tr>`).join("")
                 : `<tr><td colspan="6"><div class="empty">Belum ada transaksi.</div></td></tr>`;
         }
-        const statusPill = s => `<span class="pill ${s === "Active" ? "info" : s === "Completed" ? "ok" : "gray"}">${esc(s)}</span>`;
-        const devPill = s => `<span class="pill ${s === "Available" ? "ok" : s === "Rented" ? "info" : "warn"}">${esc(s)}</span>`;
-
         /* ---------- INVENTARIS ---------- */
-        function phoneColor(n) {
-            n = String(n || "").toLowerCase();
-            const map = [["titanium", "#b9b3a8"], ["midnight", "#1f2937"], ["black", "#1c1c1e"], ["blue", "#7aa7d9"], ["pink", "#f3b5c8"],
-            ["white", "#eceff4"], ["gold", "#e6c98f"], ["red", "#d33a3a"], ["green", "#7fb88f"], ["purple", "#b7a3dc"], ["starlight", "#e9e4da"], ["yellow", "#f1d86b"]];
-            for (const [k, v] of map) if (n.includes(k)) return v;
-            return "#94a3b8";
-        }
         function renderDevices() {
             const q = $("dSearch").value.toLowerCase(), f = $("dFilter").value;
             const list = devices.filter(d => (!f || d.status === f) && (d.model + d.storage + d.color + d.imei).toLowerCase().includes(q));
             $("devGrid").innerHTML = list.length ? list.map(d => `
                 <div class="dev-card">
-                    <div class="dev-visual" style="--c:${phoneColor(d.color)}">${devPill(d.status)}<div class="phone"></div></div>
+                    ${devVisual(d)}
                     <div class="dev-body">
                         <h6>${esc(d.model)}</h6>
                         <div class="spec">${esc(d.storage)} &middot; ${esc(d.color)}<br>IMEI ${esc(d.imei)}</div>
@@ -382,6 +369,9 @@
             $("mdTitle").textContent = id ? "Edit Perangkat #" + id : "Tambah Perangkat";
             $("dId").value = d.id || ""; $("dModel").value = d.model || ""; $("dStorage").value = d.storage || ""; $("dColor").value = d.color || "";
             $("dImei").value = d.imei || ""; $("dPrice").value = d.dailyPrice || ""; $("dDeposit").value = d.deposit || ""; $("dStatus").value = d.status || "Available";
+            $("dImage").value = "";
+            $("dPreview").classList.toggle("d-none", !d.imageUrl);
+            if (d.imageUrl) $("dPreview").src = d.imageUrl;
             modal("mDevice").show();
         }
         async function saveDevice() {
@@ -389,10 +379,19 @@
                 imei: $("dImei").value.trim(), dailyPrice: +$("dPrice").value, deposit: +$("dDeposit").value, status: $("dStatus").value };
             if (!body.model || !body.dailyPrice) return toast("Model dan harga per hari wajib diisi", "danger");
             try {
-                if ($("dId").value) { body.id = +$("dId").value; await api("PUT", "/api/devices/" + body.id, body); toast("Perangkat diperbarui (PUT)"); }
-                else { await api("POST", "/api/devices", body); toast("Perangkat ditambahkan (POST)"); }
+                const id = +$("dId").value;
+                if (id) { body.id = id; await api("PUT", "/api/devices/" + id, body); }
+                // simpan id baru agar klik Simpan ulang tidak membuat data ganda jika upload gagal
+                else $("dId").value = (await api("POST", "/api/devices", body)).id;
+
+                const file = $("dImage").files[0];
+                if (file) {
+                    const form = new FormData(); form.append("file", file);
+                    await api("POST", `/api/devices/${$("dId").value}/image`, form);
+                }
+                toast(id ? "Perangkat diperbarui" : "Perangkat ditambahkan");
                 modal("mDevice").hide(); await loadAll();
-            } catch (e) { toast(e.message, "danger"); }
+            } catch (e) { toast(e.message, "danger"); await loadAll(); }
         }
         async function deleteDevice(id) {
             if (!await confirmBox("Hapus perangkat #" + id + "?")) return;
@@ -407,9 +406,10 @@
             $("custBody").innerHTML = list.length ? list.map(c => `<tr>
                 <td><div class="d-flex align-items-center gap-3">${avatar(c.fullName, c.id)}<div><b>${esc(c.fullName)}</b><div class="text-muted" style="font-size:.74rem">ID #${c.id}</div></div></div></td>
                 <td>${esc(c.ktpNumber)}</td><td>${esc(c.phone)}</td>
-                <td><span class="pill ${c.kycStatus === "Verified" ? "ok" : "warn"}"><i class="bi ${c.kycStatus === "Verified" ? "bi-patch-check-fill" : "bi-hourglass-split"}"></i>${esc(c.kycStatus)}</span></td>
+                <td>${kycPill(c.kycStatus)}</td>
                 <td class="act">
-                    ${c.kycStatus !== "Verified" ? `<button class="btn btn-sm btn-ok" onclick="verifyCustomer(${c.id})"><i class="bi bi-shield-check"></i> Verifikasi</button>` : ""}
+                    ${c.hasKtpPhoto ? `<button class="btn btn-sm btn-soft" onclick="reviewKtp(${c.id})"><i class="bi bi-person-vcard"></i> Lihat KTP</button>`
+                        : c.kycStatus !== "Verified" ? `<button class="btn btn-sm btn-ok" onclick="verifyCustomer(${c.id})"><i class="bi bi-shield-check"></i> Verifikasi</button>` : ""}
                     <button class="btn btn-sm btn-warnx" onclick="openCustomer(${c.id})"><i class="bi bi-pencil-fill"></i></button>
                     <button class="btn btn-sm btn-bad" onclick="deleteCustomer(${c.id})"><i class="bi bi-trash3-fill"></i></button>
                 </td></tr>`).join("") : `<tr><td colspan="5"><div class="empty"><i class="bi bi-people"></i>Pelanggan tidak ditemukan.</div></td></tr>`;
@@ -435,8 +435,23 @@
             try { await api("PUT", "/api/customers/" + id, c); toast("Identitas terverifikasi (PUT)"); await loadAll(); }
             catch (e) { toast(e.message, "danger"); }
         }
+        function reviewKtp(id) {
+            const c = customers.find(x => x.id === id);
+            $("ktpInfo").innerHTML = `<b>${esc(c.fullName)}</b> ${kycPill(c.kycStatus)}<div class="text-muted">No. KTP ${esc(c.ktpNumber)} &middot; ${esc(c.phone)}</div>`;
+            $("ktpImg").src = `/api/customers/${id}/ktp?t=${Date.now()}`;
+            $("ktpNote").value = c.kycNote || "";
+            $("ktpOk").onclick = async () => { await verifyCustomer(id); modal("mKtp").hide(); };
+            $("mKtp").dataset.id = id;
+            modal("mKtp").show();
+        }
+        async function rejectKtp() {
+            const note = $("ktpNote").value.trim();
+            if (!note) return toast("Isi alasan penolakan", "danger");
+            try { await api("POST", `/api/customers/${$("mKtp").dataset.id}/reject`, { note }); toast("Identitas ditolak"); modal("mKtp").hide(); await loadAll(); }
+            catch (e) { toast(e.message, "danger"); }
+        }
         async function deleteCustomer(id) {
-            if (!await confirmBox("Hapus pelanggan #" + id + "?")) return;
+            if (!await confirmBox("Hapus pelanggan #" + id + "? Akun login-nya ikut terhapus.")) return;
             try { await api("DELETE", "/api/customers/" + id); toast("Pelanggan dihapus (DELETE)"); await loadAll(); }
             catch (e) { toast(e.message, "danger"); }
         }
@@ -445,7 +460,7 @@
         function fillRent() {
             const cv = $("rCust").value, dv = $("rDev").value;
             $("rCust").innerHTML = '<option value="">-- Pilih Pelanggan --</option>' + customers.map(c =>
-                `<option value="${c.id}">${esc(c.fullName)} ${c.kycStatus === "Verified" ? "" : "(KYC Pending)"}</option>`).join("");
+                `<option value="${c.id}">${esc(c.fullName)} ${c.kycStatus === "Verified" ? "" : "(belum terverifikasi)"}</option>`).join("");
             $("rDev").innerHTML = '<option value="">-- Pilih iPhone --</option>' + devices.filter(d => d.status === "Available").map(d =>
                 `<option value="${d.id}">${esc(d.model)} ${esc(d.storage)} - ${rp(d.dailyPrice)}/hari</option>`).join("");
             $("rCust").value = cv; $("rDev").value = dv;
@@ -554,4 +569,4 @@
         route();
         loadAll().catch(e => toast("Gagal memuat data: " + e.message, "danger"));
     </script>
-}
+}

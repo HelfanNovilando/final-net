@@ -1,0 +1,64 @@
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Daftar";
+}
+<form asp-action="Register" method="post">
+    <div class="mb-3">
+        <label class="form-label" asp-for="Role">Daftar sebagai</label>
+        <select asp-for="Role" class="form-select" onchange="toggleRole()">
+            <option value="Pembeli">Pembeli (penyewa)</option>
+            <option value="Admin">Admin</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="FullName">Nama Lengkap</label>
+        <input asp-for="FullName" class="form-control">
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Email">Email</label>
+        <input asp-for="Email" class="form-control">
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="only-pembeli">
+        <div class="mb-3">
+            <label class="form-label" asp-for="KtpNumber">No. KTP</label>
+            <input asp-for="KtpNumber" class="form-control" maxlength="16" inputmode="numeric" placeholder="16 digit">
+            <span asp-validation-for="KtpNumber" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="Phone">Telepon</label>
+            <input asp-for="Phone" class="form-control" placeholder="08xxxxxxxxxx">
+            <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="mb-3 only-admin">
+        <label class="form-label" asp-for="AdminCode">Kode Admin</label>
+        <input asp-for="AdminCode" type="password" class="form-control">
+        <span asp-validation-for="AdminCode" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Password">Password</label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password">
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="ConfirmPassword">Ulangi Password</label>
+        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password">
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+    </div>
+    <button class="btn btn-grad w-100 py-2">Daftar</button>
+</form>
+<p class="text-center mt-3 mb-0">Sudah punya akun? <a asp-action="Login">Masuk</a></p>
+
+@section Scripts {
+    <script>
+        function toggleRole() {
+            const admin = document.getElementById("Role").value === "Admin";
+            document.querySelector(".only-admin").classList.toggle("d-none", !admin);
+            document.querySelector(".only-pembeli").classList.toggle("d-none", admin);
+        }
+        toggleRole();
+    </script>
+}

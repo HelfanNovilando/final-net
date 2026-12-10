@@ -1,31 +1,20 @@
-using System.Diagnostics;
-using IPhoneRental.Data;
+﻿using System.Diagnostics;
 using IPhoneRental.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 namespace IPhoneRental.Controllers;
 
 [ApiExplorerSettings(IgnoreApi = true)]
+[Authorize]
 public class HomeController : Controller
 {
-    private readonly AppDbContext _db;
-    public HomeController(AppDbContext db) => _db = db;
-
-    public async Task<IActionResult> Index()
-    {
-        var today = DateTime.Today;
-        ViewBag.TotalDevices = await _db.Devices.CountAsync();
-        ViewBag.TotalCustomers = await _db.Customers.CountAsync();
-        ViewBag.ActiveRentals = await _db.Rentals.CountAsync(r => r.Status == "Active");
-        ViewBag.Overdue = await _db.Rentals.CountAsync(r => r.Status == "Active" && r.EndDate < today);
-        ViewBag.Customers = await _db.Customers.ToListAsync();
-        ViewBag.Devices = await _db.Devices.ToListAsync();
-        return View();
-    }
+    // Halaman berbeda sesuai peran; data dimuat lewat API
+    public IActionResult Index() => View(User.IsInRole(Roles.Admin) ? "Index" : "Pembeli");
 
     public IActionResult Privacy() => View();
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error() =>
         View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-}
+}

@@ -1,0 +1,154 @@
+﻿@{
+    ViewData["Title"] = "Katalog iPhone";
+}
+
+<section class="view" id="v-catalog">
+    <div id="kycAlert"></div>
+    <div class="toolbar">
+        <div class="search-box grow"><i class="bi bi-search"></i><input id="search" class="form-control" placeholder="Cari seri, storage, warna..." oninput="renderCatalog()"></div>
+    </div>
+    <div class="dev-grid" id="catalog"></div>
+</section>
+
+<section class="view d-none" id="v-identity">
+    <div class="card-x" style="max-width:560px">
+        <h5>Foto KTP <span id="kycStatus"></span></h5>
+        <div class="card-sub">Admin harus memverifikasi identitas Anda sebelum bisa menyewa.</div>
+        <div id="kycText" class="mb-3"></div>
+        <div id="uploadBox">
+            <input id="ktpFile" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" onchange="preview(this, 'ktpPreview')">
+            <small class="text-muted">JPG, PNG, atau WEBP, maksimal 5 MB. Pastikan seluruh tulisan terbaca.</small>
+            <img id="ktpPreview" class="img-preview d-none" alt="Pratinjau KTP">
+            <button class="btn btn-grad w-100 mt-3" onclick="uploadKtp()"><i class="bi bi-upload"></i> Kirim untuk Diverifikasi</button>
+        </div>
+    </div>
+</section>
+
+<section class="view d-none" id="v-myrentals">
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead><tr><th>ID</th><th>iPhone</th><th>Mulai</th><th>Selesai</th><th>Biaya Sewa</th><th>Deposit</th><th>Denda</th><th>Status</th></tr></thead>
+            <tbody id="rentalBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal fade" id="mRent" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="rentTitle">Sewa iPhone</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-6"><label class="form-label">Tanggal Mulai</label><input id="rStart" type="date" class="form-control" onchange="calc()"></div>
+                    <div class="col-6"><label class="form-label">Tanggal Selesai</label><input id="rEnd" type="date" class="form-control" onchange="calc()"></div>
+                </div>
+                <div class="check-card my-3" id="rentSum"></div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rAgree">
+                    <label class="form-check-label" for="rAgree">Saya menyetujui kontrak perjanjian sewa.</label>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-soft" data-bs-dismiss="modal">Batal</button><button class="btn btn-grad" onclick="rent()">Sewa Sekarang</button></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let me = {}, devices = [], rentals = [], picked = null;
+        const titles = {
+            catalog: ["Katalog iPhone", "Pilih iPhone yang ingin disewa"],
+            identity: ["Verifikasi Identitas", "Upload foto KTP Anda"],
+            myrentals: ["Sewa Saya", "Riwayat transaksi sewa Anda"]
+        };
+        function route() {
+            const h = location.hash.slice(1), v = titles[h] ? h : "catalog";
+            document.querySelectorAll(".view").forEach(e => e.classList.toggle("d-none", e.id !== "v-" + v));
+            document.querySelectorAll(".nav-item-x").forEach(a => a.classList.toggle("active", a.dataset.view === v));
+            $("pageTitle").textContent = titles[v][0]; $("pageSub").textContent = titles[v][1];
+            $("sidebar").classList.remove("open");
+        }
+        window.addEventListener("hashchange", route);
+
+        async function load() {
+            [me, devices, rentals] = await Promise.all([api("GET", "/api/me"), api("GET", "/api/devices"), api("GET", "/api/rentals")]);
+            renderIdentity(); renderCatalog(); renderRentals();
+        }
+
+        function kycMessage() {
+            if (me.kycStatus === "Verified") return "Identitas Anda sudah terverifikasi. Anda bisa menyewa.";
+            if (me.kycStatus === "Rejected") return "Verifikasi ditolak: " + (me.kycNote || "-") + ". Silakan upload ulang.";
+            if (me.hasKtpPhoto) return "Foto KTP sudah dikirim dan menunggu pemeriksaan admin.";
+            return "Anda belum mengupload foto KTP.";
+        }
+        function renderIdentity() {
+            $("kycStatus").innerHTML = kycPill(me.kycStatus === "Pending" && !me.hasKtpPhoto ? "Unverified" : me.kycStatus);
+            $("kycText").textContent = kycMessage();
+            $("uploadBox").classList.toggle("d-none", me.kycStatus === "Verified");
+            $("kycAlert").innerHTML = me.kycStatus === "Verified" ? "" :
+                `<div class="alert alert-warning">${esc(kycMessage())} <a href="#identity">Buka verifikasi identitas</a></div>`;
+        }
+        async function uploadKtp() {
+            const file = $("ktpFile").files[0];
+            if (!file) return toast("Pilih foto KTP terlebih dahulu", "danger");
+            const form = new FormData(); form.append("file", file);
+            try {
+                await api("POST", "/api/me/ktp", form);
+                $("ktpFile").value = ""; $("ktpPreview").classList.add("d-none");
+                toast("Foto KTP terkirim"); await load();
+            } catch (e) { toast(e.message, "danger"); }
+        }
+
+        function renderCatalog() {
+            const q = $("search").value.toLowerCase();
+            const list = devices.filter(d => d.status !== "Maintenance" && (d.model + d.storage + d.color).toLowerCase().includes(q));
+            $("catalog").innerHTML = list.length ? list.map(d => `
+                <div class="dev-card">
+                    ${devVisual(d)}
+                    <div class="dev-body">
+                        <h6>${esc(d.model)}</h6>
+                        <div class="spec">${esc(d.storage)} &middot; ${esc(d.color)}</div>
+                        <div class="dev-price">${rp(d.dailyPrice)} <small>/ hari</small></div>
+                        <div class="text-muted" style="font-size:.76rem">Deposit ${rp(d.deposit)}</div>
+                        <div class="dev-foot">
+                            <button class="btn btn-sm btn-grad w-100" onclick="openRent(${d.id})" ${d.status !== "Available" || me.kycStatus !== "Verified" ? "disabled" : ""}>
+                                ${d.status !== "Available" ? "Sedang disewa" : me.kycStatus !== "Verified" ? "Perlu verifikasi" : "Sewa"}</button>
+                        </div>
+                    </div>
+                </div>`).join("") : `<div class="card-x empty" style="grid-column:1/-1">Tidak ada perangkat.</div>`;
+        }
+
+        function openRent(id) {
+            picked = devices.find(d => d.id === id);
+            $("rentTitle").textContent = `Sewa ${picked.model} ${picked.storage}`;
+            $("rStart").value = $("rStart").min = $("rEnd").min = toInput(new Date());
+            $("rEnd").value = toInput(Date.now() + 86400000 * 3);
+            $("rAgree").checked = false;
+            calc(); modal("mRent").show();
+        }
+        function calc() {
+            const days = Math.max(1, dayDiff($("rEnd").value, $("rStart").value) || 1);
+            $("rentSum").innerHTML = `${days} hari &times; ${rp(picked.dailyPrice)} = <b>${rp(days * picked.dailyPrice)}</b><br>
+                Deposit ${rp(picked.deposit)}<br>Total dibayar di muka: <b>${rp(days * picked.dailyPrice + picked.deposit)}</b>`;
+        }
+        async function rent() {
+            const start = $("rStart").value, end = $("rEnd").value;
+            if (!start || !end || end < start) return toast("Periksa tanggal sewa", "danger");
+            if (!$("rAgree").checked) return toast("Centang persetujuan kontrak", "danger");
+            try {
+                await api("POST", "/api/rentals", { deviceId: picked.id, startDate: start + "T00:00:00", endDate: end + "T00:00:00" });
+                modal("mRent").hide(); toast("Sewa berhasil dibuat"); await load(); location.hash = "#myrentals";
+            } catch (e) { toast(e.message, "danger"); }
+        }
+
+        function renderRentals() {
+            $("rentalBody").innerHTML = rentals.length ? [...rentals].sort((a, b) => b.id - a.id).map(r => `<tr>
+                <td>#${r.id}</td><td>${esc(r.device?.model)} ${esc(r.device?.storage)}</td><td>${dt(r.startDate)}</td><td>${dt(r.endDate)}</td>
+                <td>${rp(r.totalPrice)}</td><td>${rp(r.depositAmount)}</td><td>${rp(r.lateFee)}</td><td>${statusPill(r.status)}</td></tr>`).join("")
+                : `<tr><td colspan="8"><div class="empty">Belum ada transaksi.</div></td></tr>`;
+        }
+
+        route();
+        load().catch(e => toast("Gagal memuat data: " + e.message, "danger"));
+    </script>
+}

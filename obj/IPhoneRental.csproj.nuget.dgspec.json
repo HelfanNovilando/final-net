@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Projects\\IPhoneRental\\IPhoneRental.csproj": {}
+    "C:\\IPhoneRental\\IPhoneRental.csproj": {}
   },
   "projects": {
-    "C:\\Projects\\IPhoneRental\\IPhoneRental.csproj": {
+    "C:\\IPhoneRental\\IPhoneRental.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Projects\\IPhoneRental\\IPhoneRental.csproj",
+        "projectUniqueName": "C:\\IPhoneRental\\IPhoneRental.csproj",
         "projectName": "IPhoneRental",
-        "projectPath": "C:\\Projects\\IPhoneRental\\IPhoneRental.csproj",
+        "projectPath": "C:\\IPhoneRental\\IPhoneRental.csproj",
         "packagesPath": "C:\\Users\\Helfan Novilando\\.nuget\\packages\\",
-        "outputPath": "C:\\Projects\\IPhoneRental\\obj\\",
+        "outputPath": "C:\\IPhoneRental\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

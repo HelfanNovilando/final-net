@@ -18,15 +18,25 @@
             <div><b>iRent</b><small>Manajemen Penyewaan iPhone</small></div>
         </div>
 
-        <div class="nav-label">Menu Utama</div>
-        <a class="nav-item-x" data-view="dashboard" href="/#dashboard"><i class="bi bi-grid-1x2-fill"></i>Beranda</a>
-        <a class="nav-item-x" data-view="devices" href="/#devices"><i class="bi bi-phone-fill"></i>Inventaris iPhone</a>
-        <a class="nav-item-x" data-view="customers" href="/#customers"><i class="bi bi-people-fill"></i>Pelanggan (KYC)</a>
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <div class="nav-label">Menu Utama</div>
+            <a class="nav-item-x" data-view="dashboard" href="/#dashboard"><i class="bi bi-grid-1x2-fill"></i>Beranda</a>
+            <a class="nav-item-x" data-view="devices" href="/#devices"><i class="bi bi-phone-fill"></i>Inventaris iPhone</a>
+            <a class="nav-item-x" data-view="customers" href="/#customers"><i class="bi bi-people-fill"></i>Pelanggan (KYC) <span id="kycBadge" class="badge bg-warning text-dark ms-1 d-none"></span></a>
 
-        <div class="nav-label">Transaksi</div>
-        <a class="nav-item-x" data-view="rent" href="/#rent"><i class="bi bi-receipt-cutoff"></i>Transaksi Sewa</a>
-        <a class="nav-item-x" data-view="return" href="/#return"><i class="bi bi-arrow-return-left"></i>Pengembalian</a>
-        <a class="nav-item-x" data-view="history" href="/#history"><i class="bi bi-clock-history"></i>Riwayat &amp; Laporan</a>
+            <div class="nav-label">Transaksi</div>
+            <a class="nav-item-x" data-view="rent" href="/#rent"><i class="bi bi-receipt-cutoff"></i>Transaksi Sewa</a>
+            <a class="nav-item-x" data-view="return" href="/#return"><i class="bi bi-arrow-return-left"></i>Pengembalian</a>
+            <a class="nav-item-x" data-view="history" href="/#history"><i class="bi bi-clock-history"></i>Riwayat &amp; Laporan</a>
+        }
+        else
+        {
+            <div class="nav-label">Menu Pembeli</div>
+            <a class="nav-item-x" data-view="catalog" href="/#catalog"><i class="bi bi-phone-fill"></i>Katalog iPhone</a>
+            <a class="nav-item-x" data-view="identity" href="/#identity"><i class="bi bi-person-vcard-fill"></i>Verifikasi Identitas</a>
+            <a class="nav-item-x" data-view="myrentals" href="/#myrentals"><i class="bi bi-clock-history"></i>Sewa Saya</a>
+        }
 
         <div class="side-foot">
             <small>Dikembangkan oleh</small>
@@ -42,8 +52,17 @@
                 <h1 id="pageTitle">@ViewData["Title"]</h1>
                 <p id="pageSub"></p>
             </div>
-            <a href="/swagger" target="_blank" class="btn btn-soft btn-sm"><i class="bi bi-braces"></i> Swagger API</a>
-            <div class="user-chip"><span class="av">RH</span>Raffael &amp; Helfan</div>
+            @if (User.IsInRole(Roles.Admin))
+            {
+                <a href="/swagger" target="_blank" class="btn btn-soft btn-sm"><i class="bi bi-braces"></i> Swagger API</a>
+            }
+            @if (User.Identity.IsAuthenticated)
+            {
+                <div class="user-chip"><span class="av">@User.Identity.Name[..1].ToUpper()</span>@User.Identity.Name</div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn btn-soft btn-sm" title="Keluar"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+                </form>
+            }
         </header>
         <div class="content">
             @RenderBody()
@@ -53,6 +72,7 @@
 
 <div id="toasts"></div>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html>
+</html>
